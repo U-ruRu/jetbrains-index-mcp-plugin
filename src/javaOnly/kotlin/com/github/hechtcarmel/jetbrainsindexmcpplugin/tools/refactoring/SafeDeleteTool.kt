@@ -1,3 +1,5 @@
+@file:Suppress("UNRESOLVED_REFERENCE", "UNCHECKED_CAST", "UNUSED")
+
 package com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.refactoring
 
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.server.models.ToolCallResult

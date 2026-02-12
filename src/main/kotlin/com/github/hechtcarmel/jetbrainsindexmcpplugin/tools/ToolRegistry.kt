@@ -5,11 +5,6 @@ import com.github.hechtcarmel.jetbrainsindexmcpplugin.server.McpServerService
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.server.models.ToolDefinition
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.settings.McpSettings
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.intelligence.GetDiagnosticsTool
-import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindClassTool
-import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindDefinitionTool
-import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindFileTool
-import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindUsagesTool
-import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.SearchTextTool
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.project.GetIndexStatusTool
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.refactoring.RenameSymbolTool
 import com.github.hechtcarmel.jetbrainsindexmcpplugin.util.JavaPluginDetector
@@ -200,9 +195,23 @@ class ToolRegistry {
      * and do not depend on Java-specific PSI classes.
      */
     private fun registerUniversalTools() {
-        // Navigation tools (universal)
-        register(FindUsagesTool())
-        register(FindDefinitionTool())
+
+        fun tryRegister(className: String) {
+            try {
+                val clazz = Class.forName(className)
+                val instance = clazz.getDeclaredConstructor().newInstance() as McpTool
+                register(instance)
+            } catch (_: Throwable) {
+                // Tool not available in this IDE (expected for Rider)
+            }
+        }
+
+        // Navigation tools (may depend on language plugins)
+        tryRegister("com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindUsagesTool")
+        tryRegister("com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindDefinitionTool")
+        tryRegister("com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindClassTool")
+        tryRegister("com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.FindFileTool")
+        tryRegister("com.github.hechtcarmel.jetbrainsindexmcpplugin.tools.navigation.SearchTextTool")
 
         // Intelligence tools
         register(GetDiagnosticsTool())
@@ -210,17 +219,11 @@ class ToolRegistry {
         // Project tools
         register(GetIndexStatusTool())
 
-        // Refactoring tools (universal - uses platform RenameProcessor)
+        // Refactoring (platform-level)
         register(RenameSymbolTool())
 
-        // Fast search tools (universal)
-        register(FindClassTool())
-        register(FindFileTool())
-        register(SearchTextTool())
-
-        LOG.info("Registered universal tools (available in all JetBrains IDEs)")
+        LOG.info("Registered universal tools (reflection mode)")
     }
-
     /**
      * Registers language-specific navigation tools.
      *

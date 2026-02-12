@@ -1,3 +1,5 @@
+@file:Suppress("UNRESOLVED_REFERENCE", "UNCHECKED_CAST", "UNUSED")
+
 package com.github.hechtcarmel.jetbrainsindexmcpplugin.util
 
 import com.intellij.openapi.project.Project
